@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Semua data app berada di koleksi "appdata".
+    // Boleh DIBACA jika sudah login. Dokumen "users" boleh dibaca publik
+    // hanya saat masih kosong (untuk deteksi setup Manager pertama).
+    match /appdata/{docId} {
+      allow read: if request.auth != null
+        || (docId == 'users' && !exists(/databases/$(database)/documents/appdata/users));
+      allow write: if request.auth != null;
+    }
+
+    // Data modul Sosmed DMO (KOL, event, sobiz, webinar, media, sentiment, joinx).
+    match /sosmed/{docId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
